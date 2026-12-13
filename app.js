@@ -140,6 +140,12 @@ function buildDiagram(guide, stepNumber, d) {
 const NO_RESULTS_MESSAGE = 'No guides match. Try a different word or choose All categories.';
 
 const GUIDE_HASH_PREFIX = '#guide/';
+const ABOUT_HASH = '#about'; // only this exact hash opens About (about-page spec DA-1)
+const ABOUT_TITLE = 'About - InstantAid';
+// Opener id recorded when the footer link opens About, so returning to the list focuses
+// that link (about-page AC-4.4). Guide openers are guide ids (lowercase slugs), so this
+// value starts with ':' to stay distinct from them; never use it as a guide id.
+const ABOUT_OPENER = ':about-link';
 const LIST_TITLE = document.title;
 
 const searchInput = document.getElementById('search-input');
@@ -157,9 +163,13 @@ const detailStepCount = document.getElementById('detail-step-count');
 const detailSteps = document.getElementById('detail-steps');
 const detailSource = document.getElementById('detail-source');
 const notFoundTitle = document.getElementById('not-found-title');
+const aboutView = document.getElementById('about-view');
+const aboutTitle = document.getElementById('about-title');
+const siteFooter = document.querySelector('.site-footer');
+const aboutLink = document.querySelector('.about-link');
 
 // The learning notice has one source: the static element in index.html.
-// Copy its text into the detail and not-found views instead of repeating it.
+// Copy its text into the detail, not-found and About views instead of repeating it.
 const learningNoticeText = document.getElementById('learning-notice').textContent;
 document.querySelectorAll('[data-learning-notice]').forEach(el => {
   el.textContent = learningNoticeText;
@@ -175,8 +185,8 @@ document.querySelectorAll('[data-emergency-sentence]').forEach(el => {
 let selectedCategory = ALL;
 let currentView = 'list';
 let isInitialRoute = true;
-let pendingOpenerId = null; // set by a plain click on a "View steps" link, used by the next route
-// History state of the guide or not-found entry being shown: { depth, openerId }.
+let pendingOpenerId = null; // set by a plain click on a "View steps" or About link, used by the next route
+// History state of the guide, not-found or About entry being shown: { depth, openerId }.
 // `depth` is how many entries this one is past the list entry (null if unknown, for
 // example a link opened directly). It is kept in history.state so it survives reloads.
 let currentEntry = null;
@@ -316,16 +326,35 @@ function guideIdFromHash() {
   }
 }
 
+// Reads the hash into the view it asks for: { view: 'list' }, { view: 'about' }, or
+// { view: 'guide', id } where id is undefined for a malformed hash (shown as not-found).
+// Only an exact '#about' opens About (about-page DA-1); every other hash follows the
+// guide rules, so '#About', '#about/x' and the like show the list as before.
+function targetFromHash() {
+  if (window.location.hash === ABOUT_HASH) return { view: 'about' };
+  const id = guideIdFromHash();
+  return id === null ? { view: 'list' } : { view: 'guide', id };
+}
+
+// Shows one view and hides the rest. route() calls this on start-up, which is also what
+// first reveals the footer: it starts `hidden` in index.html so there is no dead About link
+// without JavaScript (about-page DA-12). Keep that first route() call if this changes.
 function showView(view) {
   const isList = view === 'list';
   listControls.hidden = !isList;
   listView.hidden = !isList;
   detailView.hidden = view !== 'detail';
   notFoundView.hidden = view !== 'not-found';
+  aboutView.hidden = view !== 'about';
+  siteFooter.hidden = view === 'about'; // no link to the page you are on (DA-2)
   currentView = view;
 }
 
 function focusListAfterReturn(openerId) {
+  if (openerId === ABOUT_OPENER) {
+    aboutLink.focus();
+    return;
+  }
   const links = [...guideList.querySelectorAll('a.view-link')];
   const opener = links.find(a => a.dataset.guideId === openerId);
   (opener || links[0] || searchInput).focus();
@@ -339,9 +368,9 @@ function route() {
   const openerId = pendingOpenerId;
   pendingOpenerId = null;
 
-  const id = guideIdFromHash();
+  const target = targetFromHash();
 
-  if (id === null) {
+  if (target.view === 'list') {
     showView('list');
     document.title = LIST_TITLE;
     currentEntry = null;
@@ -349,10 +378,17 @@ function route() {
     return;
   }
 
-  // Work out this entry's distance from the list. Back/forward entries and reloads
-  // already carry it in history.state; new entries get it from the previous view.
+  // Work out this entry's distance from the list (About, guide and not-found entries alike).
+  // Back/forward entries and reloads already carry it in history.state; new entries get it
+  // from the previous view. history.state is only trusted if it is plausible: a depth that
+  // fits inside this tab's history and an opener that is a string or null. Anything else
+  // (for example a forged { depth: 50 }) is treated as unknown, so "Back to all guides"
+  // clears the hash in place instead of jumping far back in history.
   const saved = window.history.state;
-  if (saved && Number.isInteger(saved.depth) && saved.depth > 0) {
+  const savedIsValid = saved && Number.isInteger(saved.depth) && saved.depth > 0 &&
+    saved.depth < window.history.length &&
+    (typeof saved.openerId === 'string' || saved.openerId === null);
+  if (savedIsValid) {
     currentEntry = saved;
   } else {
     let depth = null;
@@ -368,9 +404,16 @@ function route() {
     if (depth) window.history.replaceState(currentEntry, '');
   }
 
-  const guide = id === undefined ? undefined : guides.find(g => g.id === id);
   window.scrollTo(0, 0); // keep the header and banner at the top of the new view
 
+  if (target.view === 'about') {
+    showView('about');
+    document.title = ABOUT_TITLE;
+    aboutTitle.focus({ preventScroll: true });
+    return;
+  }
+
+  const guide = target.id === undefined ? undefined : guides.find(g => g.id === target.id);
   if (guide) {
     renderDetail(guide);
     showView('detail');
@@ -405,6 +448,12 @@ guideList.addEventListener('click', event => {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const link = event.target.closest('a.view-link');
   if (link) pendingOpenerId = link.dataset.guideId;
+});
+
+aboutLink.addEventListener('click', event => {
+  // Ignore clicks that open About in another tab or window.
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  pendingOpenerId = ABOUT_OPENER;
 });
 
 document.querySelectorAll('.back-btn').forEach(btn => btn.addEventListener('click', backToList));

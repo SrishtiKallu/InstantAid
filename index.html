@@ -58,7 +58,39 @@
       <p class="learning-notice" data-learning-notice></p>
       <button type="button" class="back-btn">Back to all guides</button>
     </section>
+
+    <!-- About view, shown only for the exact hash #about (about-page spec DA-1, DA-3).
+         All About text is static and is DRAFT wording pending sign-off in
+         docs/content-review.md (DA-8, DA-9): do not edit it without the named reviewers.
+         The learning notice is copied in by app.js from its single source. -->
+    <section id="about-view" class="detail about" aria-labelledby="about-title" hidden>
+      <button type="button" class="back-btn">Back to all guides</button>
+      <h2 id="about-title" tabindex="-1">About InstantAid</h2>
+      <p class="learning-notice" data-learning-notice></p>
+
+      <h3>What InstantAid is</h3>
+      <p>InstantAid is a study aid for students who are learning first aid. It collects a few short first-aid guides, grouped by topic, so you can read and review the steps in one place.</p>
+
+      <h3>A student learning project</h3>
+      <p>InstantAid was built by students as a learning project. It is not a medical product or service.</p>
+
+      <h3>Not medical advice</h3>
+      <p>InstantAid gives general study information only. It does not diagnose injuries, judge how serious they are, or tell you what to do for a particular person. It is not a substitute for first-aid training or for help from a qualified person.</p>
+
+      <h3>About the content</h3>
+      <p>The first-aid guides in InstantAid are demo content for study practice. They are short, not complete, and their sources have not yet been confirmed. Learn first aid from your course materials and a qualified instructor.</p>
+      <p>The app contains no real patient information, cases or photos.</p>
+
+      <h3>Your privacy</h3>
+      <p>InstantAid has no accounts. It does not save or send what you search for or which guides you open, and it has no analytics or tracking.</p>
+    </section>
   </main>
+
+  <!-- Hidden until app.js runs, so there is no dead link without JavaScript (DA-12).
+       Hidden again in the About view (DA-2). -->
+  <footer class="site-footer" hidden>
+    <a href="#about" class="about-link">About InstantAid</a>
+  </footer>
 
   <script src="app.js"></script>
 </body>

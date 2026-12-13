@@ -21,7 +21,7 @@ These are settled. They carry over from the approved specs.
 |---|---|
 | D1 | No new guides. This feature does not add, remove or reword guides. |
 | D2 | No medical or severity features: no severity levels, urgency badges, symptom checkers, decision trees, "when to see a doctor" rules or triage. That includes any "Is this an emergency?" check before showing the call button. |
-| D3 | The emergency banner and "Call 911" link are present and visible in every state: list, any filter or search, no-results, guide detail view, guide not-found and print. |
+| D3 | The emergency banner and "Call 911" link are present and visible in every state: list, any filter or search, no-results, guide detail view, guide not-found, About view (Amendment for the About page) and print. |
 | D4 | The learning notice is exactly: "For student learning only. Not medical advice. Demo content." (category spec AC-4.2, step-by-step spec AC-3.1, diagrams spec D8). |
 | D5 | The emergency sentence is exactly: "If someone is badly hurt, or you are not sure, call 911 or your local emergency number." (step-by-step spec DN-10). It contains no guide-specific conditions. |
 | D6 | Red is reserved for the emergency banner and the "Call 911" link. |
@@ -56,6 +56,16 @@ QA found that returning from a guide to the list scrolls the header and "Call 91
 - **Why:** keyboard and screen reader users never lose their place, and focus is never moved to an element that is off screen (WCAG 2.4.11, focus not obscured).
 - **What still holds:** the header, banner and "Call 911" are still rendered and never hidden, collapsed or dismissed. They are at the top of the page on first load and when opening a guide or the not-found view, and they are reached by scrolling up or with one Tab from the top of the page (AC-5.4).
 - **AC-1.5** is read with this exception: in the list view reached by returning from a guide, the link may be above the scrolled position.
+
+### Amendment for the About page (2026-12-12)
+
+`docs/about-page-spec.md` (DA-1 to DA-12, accepted 2026-12-12) adds an About view at `#about`. It extends this spec as follows. Everything else here stands.
+
+- **D3, AC-1.5:** the banner and "Call 911" are also present and visible at the top of the About view when it opens. The header is not changed, re-rendered or moved for it.
+- **DE-3, AC-3.2:** the learning notice is also shown exactly once in the About view, directly after its heading, copied from the single source. The grep checks in AC-2.3 and AC-3.4 still find exactly one match each.
+- **AC-5.4:** "Call 911" is still reached with one Tab from the top of the page in the About view. The new footer link ("About InstantAid") comes after all content of the current view.
+- **Amendment to DE-4:** returning to the list from About focuses the "About InstantAid" footer link if it opened About, and scrolls only as far as needed to show it. Otherwise the guide-return behaviour and fallback above apply.
+- **AC-1.6, safety rule 4:** the About body has no call control and no emergency wording, and its "demo content" wording is kept away from the header, banner and "Call 911" (About DA-4, DA-5).
 
 ## Current state
 
@@ -102,7 +112,7 @@ As someone using InstantAid, I want a clear "Call 911" control on every screen, 
 - **AC-1.2** The link is in static `index.html`. It shows and works with JavaScript disabled, and before `app.js` loads.
 - **AC-1.3** The link has no `click`, `touchstart` or other event listener, no `target` attribute, and is never followed or triggered by script, keyboard shortcuts or page load.
 - **AC-1.4** Activating the link goes straight to the device's handling of `tel:` links. The app shows no confirmation dialog, popup, countdown or "calling..." screen.
-- **AC-1.5** The link is present and visible at the top of the page, without scrolling or any interaction, in: the list view, every category filter, any search text, the no-results state, every guide detail view and the guide not-found view.
+- **AC-1.5** The link is present and visible at the top of the page, without scrolling or any interaction, in: the list view, every category filter, any search text, the no-results state, every guide detail view, the guide not-found view and the About view (Amendment for the About page).
 - **AC-1.6** There is no second call control anywhere (not in the detail view, the emergency sentence or the no-results message). "call 911" inside sentences is plain text, not a link.
 - **AC-1.7** On devices that cannot place calls, the page shows no extra message, fallback popup or fake dialer, and does not hide or disable the link.
 
@@ -121,7 +131,7 @@ As a student, I want the emergency message to say the same thing everywhere, so 
 As a student, I want to see on every screen that this is study material, so I never mistake it for medical advice.
 
 - **AC-3.1** The learning notice reads exactly: "For student learning only. Not medical advice. Demo content."
-- **AC-3.2** The notice is visible exactly once in each view: once in the list view (in every filter, search and no-results state), once in the detail view (in the position from step-by-step AC-2.1), and once in the not-found view.
+- **AC-3.2** The notice is visible exactly once in each view: once in the list view (in every filter, search and no-results state), once in the detail view (in the position from step-by-step AC-2.1), once in the not-found view, and once in the About view, directly after its heading (Amendment for the About page).
 - **AC-3.3** The notice is not inside the header, the red banner or the "Call 911" link, and is not styled red. It uses a neutral style that is clearly separate from the banner.
 - **AC-3.4** The notice text is written in the source code only once. A search of `index.html`, `app.js` and `styles.css` for "For student learning only" finds exactly one match.
 - **AC-3.5** The notice does not depend on the filter, search or open guide, and cannot be dismissed.
@@ -141,7 +151,7 @@ As a student using a keyboard, screen reader, zoom or a small screen, I want to 
 - **AC-5.1** The "Call 911" link's accessible name is "Call 911", the same as its visible text. It has no `aria-label` or `title` that changes the name.
 - **AC-5.2** The link's clickable area is at least 44×44 CSS px (for example `min-height: 44px`, `min-width: 44px` and `display: inline-flex` with centered text). There is at least 8px of space between it and any other interactive control.
 - **AC-5.3** The link has a visible focus indicator with at least 3:1 contrast against both the red button and the page background (for example `outline: 3px solid #212529; outline-offset: 2px`). The focus style is never removed.
-- **AC-5.4** In keyboard order, "Call 911" comes before the search box and filter, and is reached with one Tab from the top of the page.
+- **AC-5.4** In keyboard order, "Call 911" comes before the search box and filter, and is reached with one Tab from the top of the page. This holds in every view, including About.
 - **AC-5.5** Text contrast is at least 4.5:1 for the link text and the banner text, and for the learning notice. Current colors pass; any new color must be checked.
 - **AC-5.6** Meaning does not rely on color alone. The banner has the visible text label "Emergency:", and the link's text says what it does.
 - **AC-5.7** The banner and notice have no `role="alert"`, `role="status"` or `aria-live`. They are not re-rendered or moved when the view changes, so screen readers do not re-announce them.
