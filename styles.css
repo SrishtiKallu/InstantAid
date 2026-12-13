@@ -48,6 +48,18 @@ h1 { color: #d90429; }
 .steps li { font-size: 1rem; line-height: 1.5; padding: 0.75rem 0; border-top: 1px solid #dee2e6; }
 .steps li:first-child { border-top: none; }
 .step-label { display: block; font-weight: 700; color: #212529; }
+/* Optional step diagrams: a fixed light panel, never red, never filtered or inverted (DV-9). */
+.diagram { margin-top: 0.5rem; max-width: 100%; break-inside: avoid; }
+/* Until its file loads, a diagram takes no space and is invisible, but stays rendered
+   (not display: none) so lazy loading still fetches it. */
+.diagram.is-loading { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+.diagram-panel { background: #fff; border: 1px solid #ced4da; border-radius: 6px; padding: 0.5rem; max-width: 100%; }
+.diagram-panel img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.diagram-credit { margin-top: 0.25rem; font-size: 0.85rem; color: #495057; }
+/* High contrast: keep the light panel so dark line drawings stay visible on any system background. */
+@media (forced-colors: active) {
+  .diagram-panel { forced-color-adjust: none; background: #fff; border: 2px solid #000; }
+}
 .source { margin-top: 1rem; font-size: 0.95rem; color: #495057; }
 
 .view-link:focus-visible, .back-btn:focus-visible { outline: 3px solid #212529; outline-offset: 2px; }
