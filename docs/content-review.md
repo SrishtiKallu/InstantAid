@@ -38,3 +38,12 @@ When a source is confirmed, add it as the guide's `source` field in `app.js`. Do
 | Emergency sentence | "If someone is badly hurt, or you are not sure, call 911 or your local emergency number." | | |
 | Learning notice | "For student learning only. Not medical advice. Demo content." | | |
 | Button label | "Call 911" | | |
+
+## Diagrams (`docs/visual-diagrams-spec.md`)
+
+**Owner:** Product. No diagrams have been added yet.
+
+Before any diagram is merged to `main`: its guide's title and steps must be reviewed and logged above (AC-4.4), and the diagram and its alt text must be signed off by the content reviewer and logged here with creator and license (D6, DV-2, DV-6). A pull request that adds or changes a diagram file, its alt text or its `reviewedStepText` must name the reviewer and point to its row in this table (AC-4.3). Diagrams are drawn by a human illustrator or come from a reviewed CC0 or CC BY set; no AI-generated images and no stock photos (DV-2).
+
+| Guide (`id`) | Step | File (`images/diagrams/...`) | Alt text | Creator | License | Attribution text (if required) | Reviewer (name or role) | Date |
+|---|---|---|---|---|---|---|---|---|

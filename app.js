@@ -20,6 +20,123 @@ guides.forEach(g => {
   }
 });
 
+// Optional step diagrams (docs/visual-diagrams-spec.md). A guide may have a
+// `diagrams` array of { step, src, width, height, alt, reviewedStepText, credit }.
+// Diagrams and their alt text are medical content: only the content reviewer
+// supplies them, and each one is logged in docs/content-review.md with its creator
+// and license before merge (D5, D6, DV-2). Credits come from that license record.
+// Engineering never adds diagram data. A diagram is shown only if it is valid and
+// `reviewedStepText` exactly matches the current step text (DV-10); otherwise it
+// is skipped and a console warning is logged (DV-7, AC-3.3).
+const DIAGRAM_SRC_PATTERN = /^images\/diagrams\/[a-z0-9-]+\.(svg|png)$/;
+const DIAGRAM_ALT_MAX_LENGTH = 150;
+const DIAGRAM_ALT_BANNED_PREFIX = /^(image|picture|diagram) of\b/i;
+
+function isPositiveInteger(value) {
+  return Number.isInteger(value) && value > 0;
+}
+
+function isStepInRange(guide, d) {
+  return Boolean(d) && Number.isInteger(d.step) && d.step >= 1 && d.step <= guide.steps.length;
+}
+
+// Returns a problem description for an invalid entry, or null if it is valid.
+function diagramProblem(guide, d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return 'entry is not an object';
+  if (!isStepInRange(guide, d)) return `step must be a whole number from 1 to ${guide.steps.length}`;
+  if (typeof d.src !== 'string' || !DIAGRAM_SRC_PATTERN.test(d.src)) {
+    return 'src must be a relative path like images/diagrams/<lowercase-name>.svg or .png';
+  }
+  if (typeof d.alt !== 'string' || !d.alt.trim()) return 'alt is missing or empty';
+  // Alt is shown exactly as reviewed and logged, so it must not carry stray spaces.
+  if (d.alt !== d.alt.trim()) return 'alt must not start or end with spaces';
+  if (d.alt.length > DIAGRAM_ALT_MAX_LENGTH) return `alt is longer than ${DIAGRAM_ALT_MAX_LENGTH} characters`;
+  if (DIAGRAM_ALT_BANNED_PREFIX.test(d.alt)) return 'alt must not start with "Image of", "Picture of" or "Diagram of"';
+  if (!isPositiveInteger(d.width) || !isPositiveInteger(d.height)) return 'width and height must be positive whole numbers';
+  if (d.credit != null && typeof d.credit !== 'string') return 'credit must be a string, or left out';
+  if (typeof d.reviewedStepText !== 'string') return 'reviewedStepText is missing';
+  if (d.reviewedStepText !== guide.steps[d.step - 1]) {
+    return 'reviewedStepText does not match the current step text; the diagram needs review again';
+  }
+  return null;
+}
+
+// Validates a guide's diagrams once and returns a Map of step number -> entry.
+function validDiagramsFor(guide) {
+  const valid = new Map();
+  if (guide.diagrams === undefined) return valid;
+  if (!Array.isArray(guide.diagrams)) {
+    console.warn(`Guide "${guide.id}": diagrams must be an array. No diagrams shown.`);
+    return valid;
+  }
+
+  // Duplicates are counted only among entries with an in-range step, so an
+  // out-of-range step is reported as such rather than as a duplicate.
+  const countByStep = new Map();
+  guide.diagrams.forEach(d => {
+    if (isStepInRange(guide, d)) countByStep.set(d.step, (countByStep.get(d.step) || 0) + 1);
+  });
+  const warnedDuplicate = new Set();
+
+  guide.diagrams.forEach((d, i) => {
+    const where = d && Number.isInteger(d.step) ? `step ${d.step}` : `entry ${i + 1}`;
+    const problem = diagramProblem(guide, d);
+    if (problem) console.warn(`Guide "${guide.id}", ${where}: diagram not shown: ${problem}.`);
+
+    if (isStepInRange(guide, d) && countByStep.get(d.step) > 1) {
+      if (!warnedDuplicate.has(d.step)) {
+        warnedDuplicate.add(d.step);
+        console.warn(`Guide "${guide.id}", ${where}: more than one diagram for this step. None shown for this step.`);
+      }
+      return;
+    }
+    if (!problem) valid.set(d.step, d);
+  });
+  return valid;
+}
+
+// Keyed by the guide object, not its id, so diagrams can only ever show with the
+// steps they were checked against.
+const diagramsByGuide = new Map(guides.map(g => [g, validDiagramsFor(g)]));
+
+function buildDiagram(guide, stepNumber, d) {
+  const wrapper = document.createElement('div');
+  // Kept out of sight (but still able to lazy-load) until the file has loaded, so no
+  // empty panel, credit line or alt text shows while loading or for a failed file (DV-7).
+  wrapper.className = 'diagram is-loading';
+  wrapper.setAttribute('aria-hidden', 'true');
+
+  const panel = document.createElement('div');
+  panel.className = 'diagram-panel';
+
+  const img = document.createElement('img');
+  img.setAttribute('loading', 'lazy');
+  img.decoding = 'async';
+  img.width = d.width;
+  img.height = d.height;
+  img.alt = d.alt;
+  img.addEventListener('load', () => {
+    wrapper.classList.remove('is-loading');
+    wrapper.removeAttribute('aria-hidden');
+  }, { once: true });
+  img.addEventListener('error', () => {
+    wrapper.remove(); // no broken-image icon or placeholder (DV-7)
+    console.warn(`Guide "${guide.id}", step ${stepNumber}: diagram file "${d.src}" failed to load and was removed.`);
+  }, { once: true });
+  img.src = d.src;
+  panel.append(img);
+  wrapper.append(panel);
+
+  const credit = typeof d.credit === 'string' ? d.credit.trim() : '';
+  if (credit) {
+    const line = document.createElement('p');
+    line.className = 'diagram-credit';
+    line.textContent = `Illustration: ${credit}`;
+    wrapper.append(line);
+  }
+  return wrapper;
+}
+
 const NO_RESULTS_MESSAGE = 'No guides match. Try a different word or choose All categories.';
 
 const GUIDE_HASH_PREFIX = '#guide/';
@@ -165,6 +282,7 @@ function renderDetail(guide) {
   detailTitle.textContent = guide.title;
   detailStepCount.textContent = stepCountText(guide);
 
+  const diagrams = diagramsByGuide.get(guide);
   detailSteps.replaceChildren(...guide.steps.map((step, i) => {
     const li = document.createElement('li');
     const label = document.createElement('span');
@@ -174,6 +292,9 @@ function renderDetail(guide) {
     text.className = 'step-text';
     text.textContent = step;
     li.append(label, text);
+    // Optional diagram, after the step text (AC-1.2). Steps make sense without it.
+    const diagram = diagrams && diagrams.get(i + 1);
+    if (diagram) li.append(buildDiagram(guide, i + 1, diagram));
     return li;
   }));
 
