@@ -177,6 +177,7 @@ As a student using a keyboard, screen reader, zoom or a small screen, I want the
 As a student, I want to know whether the app keeps anything about me.
 
 - **AC-6.1** The About view includes the "Your privacy" section once its wording is signed off.
+  - **Note (product, 2026-12-12): DA-9 takes priority over AC-6.1.** The "Your privacy" section merges now with the draft wording, like the other About sections (AC-2.1, AC-2.3). Engineering has verified each statement against the code (AC-6.2), and the pull request includes that confirmation plus this caveat: the app itself saves and sends nothing, but the browser's own history records `#guide/<id>` and `#about` URLs and may sync them. Sign-off is still required before the app is shown outside the development team (DA-9).
 - **AC-6.2** Before sign-off, engineering confirms in the pull request that each statement is true of the code: no accounts, no `localStorage`, `sessionStorage`, cookies or IndexedDB, nothing sent over the network (CSP `connect-src 'none'`), and no analytics or third-party scripts. (The URL hash and `history.state` hold only the current view and navigation depth, which the browser keeps locally; they are not "sent" or "saved" by the app.)
 - **AC-6.3** If any future change makes a statement untrue, that change must update or remove the statement and get it signed off again.
 

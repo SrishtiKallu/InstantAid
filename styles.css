@@ -45,7 +45,8 @@ h1 { color: #212529; font-size: clamp(1.25rem, 10vw, 2rem); }
 .step-count { font-size: 0.95rem; color: #495057; margin-bottom: 0.5rem; }
 .view-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0.5rem 0.9rem; font-weight: 700; color: #212529; background: white; border: 2px solid #6c757d; border-radius: 8px; text-decoration: underline; text-underline-offset: 3px; }
 
-/* Guide detail and not-found views (neutral colors; red is reserved for the banner and "Call 911"). */
+/* Panel for the guide detail, guide not-found and About views (neutral colors; red is reserved
+   for the banner and "Call 911"). */
 .detail { background: white; padding: 1rem; border-radius: 8px; border: 1px solid #ced4da; box-shadow: 0 2px 4px rgba(0,0,0,0.1); max-width: 500px; margin: 0 auto 1rem auto; text-align: left; overflow-wrap: anywhere; }
 .detail h2 { margin-bottom: 0.75rem; }
 .detail h2:focus { outline: 3px solid #212529; outline-offset: 2px; }
@@ -75,3 +76,19 @@ h1 { color: #212529; font-size: clamp(1.25rem, 10vw, 2rem); }
 .source { margin-top: 1rem; font-size: 0.95rem; color: #495057; }
 
 .view-link:focus-visible, .back-btn:focus-visible { outline: 3px solid #212529; outline-offset: 2px; }
+
+/* About view (about-page spec): reuses the neutral .detail panel. No red, no alert styling. */
+.about h3 { font-size: 1.1rem; margin: 1.25rem 0 0.5rem 0; }
+/* Body paragraphs only: the learning notice keeps its shared style, the same in every view. */
+.about p:not(.learning-notice) { font-size: 1rem; line-height: 1.5; }
+.about p + p { margin-top: 0.75rem; }
+
+/* Footer link to About: neutral, underlined, at least 44x44px (about-page AC-5.2, AC-5.3). */
+.site-footer { max-width: 500px; margin: 1.5rem auto 0 auto; padding-top: 1rem; border-top: 1px solid #dee2e6; text-align: center; }
+.about-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0.5rem 0.9rem; font-size: 1rem; color: #212529; background: white; border: 2px solid #6c757d; border-radius: 8px; text-decoration: underline; text-underline-offset: 3px; }
+.about-link:focus-visible { outline: 3px solid #212529; outline-offset: 2px; }
+/* Windows high contrast (about-page AC-5.7): the footer link and every back button already
+   keep their 2px borders. Strengthen the About panel border so it stands apart from the page. */
+@media (forced-colors: active) {
+  .about { border: 2px solid CanvasText; }
+}
