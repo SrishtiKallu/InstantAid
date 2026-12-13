@@ -1,7 +1,7 @@
 # Content review log
 
 **Owner:** Product
-**Required by:** `docs/step-by-step-instructions-spec.md` (DN-7, DN-8, DN-9), `docs/emergency-911-spec.md` (DE-2)
+**Required by:** `docs/step-by-step-instructions-spec.md` (DN-7, DN-8, DN-9), `docs/emergency-911-spec.md` (DE-2), `docs/about-page-spec.md` (DA-8, DA-9)
 
 Engineers, QA and AI agents do not sign off medical or safety wording. Every entry below must be completed by the named reviewer, with their name or role and the date. Engineering created this file with the items awaiting review; no sign-off has been recorded yet.
 
@@ -38,6 +38,19 @@ When a source is confirmed, add it as the guide's `source` field in `app.js`. Do
 | Emergency sentence | "If someone is badly hurt, or you are not sure, call 911 or your local emergency number." | | |
 | Learning notice | "For student learning only. Not medical advice. Demo content." | | |
 | Button label | "Call 911" | | |
+
+## About page (`docs/about-page-spec.md`, DA-8)
+
+All About text in `index.html` (`#about-view` and the footer link) is the draft wording from the spec. It must be signed off below before the app is shown outside the development team (DA-9). A pull request that changes About text must name who approved it and point to its row here. When guide sources are confirmed above, the "About the content" sentence on sources must be updated in the same change (DA-10).
+
+| Section | Text location | Signed off by (role) | Also confirmed by (role) | Reviewer (name or role) | Date | Outcome |
+|---|---|---|---|---|---|---|
+| Heading "About InstantAid" and footer link label | `#about-title`, `.about-link` | Product | | | | Pending |
+| "What InstantAid is" | `#about-view` | Product | | | | Pending |
+| "A student learning project" | `#about-view` | Product | | | | Pending |
+| "Not medical advice" | `#about-view` | Product | Course instructor or school's responsible person, before release outside the team | | | Pending |
+| "About the content" | `#about-view` | Product | Content reviewer, confirming the review-status and sources claims are accurate | | | Pending |
+| "Your privacy" (P1) | `#about-view` | Product | Engineering, confirming each statement is true of the code (AC-6.2) | | | Pending |
 
 ## Diagrams (`docs/visual-diagrams-spec.md`)
 
