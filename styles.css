@@ -1,12 +1,24 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: system-ui, sans-serif; background: #f8f9fa; color: #212529; padding: 1rem; }
 header { text-align: center; margin-bottom: 1.5rem; }
-.top-bar { display: flex; justify-content: space-between; align-items: center; max-width: 500px; margin: 0 auto 0.5rem auto; }
-h1 { color: #d90429; }
-.emergency-btn { background-color: #d90429; color: white; padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; font-weight: bold; }
-.warning-banner { background-color: #ffccd5; color: #721c24; padding: 0.5rem; font-size: 0.85rem; border-radius: 6px; margin-bottom: 1rem; max-width: 500px; margin-left: auto; margin-right: auto; }
+/* Header scrolls with the page: never fixed or sticky (emergency-911 spec DE-4). Wraps at 320px and 200% zoom. */
+.top-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: center; max-width: 500px; margin: 0 auto 0.5rem auto; }
+/* Neutral title: red is reserved for the banner and "Call 911" (DE-13). */
+/* Below ~320 CSS px (e.g. 320px at 200% zoom) the title shrinks so "InstantAid" fits on one
+   line: no mid-word break and no horizontal scrolling (AC-5.9). 2rem at 320px and wider. */
+h1 { color: #212529; font-size: clamp(1.25rem, 10vw, 2rem); }
+/* "Call 911": a real tel: link, at least 44x44px, no animation (AC-5.2, AC-5.8, AC-5.10). */
+.emergency-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; background-color: #d90429; color: white; padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; font-size: 1rem; font-weight: bold; white-space: nowrap; }
+/* #000 gives 4.0:1 against the red button and 19.6:1 against the page (AC-5.3). */
+.emergency-btn:focus-visible { outline: 3px solid #000; outline-offset: 2px; }
+.warning-banner { background-color: #ffccd5; color: #721c24; padding: 0.5rem 0.75rem; font-size: 1rem; line-height: 1.4; border-radius: 6px; margin-bottom: 1rem; max-width: 500px; margin-left: auto; margin-right: auto; overflow-wrap: anywhere; }
+/* Windows high contrast: keep the button looking like a button and the banner separated (AC-5.11). */
+@media (forced-colors: active) {
+  .emergency-btn { border: 2px solid LinkText; }
+  .warning-banner { border: 2px solid CanvasText; }
+}
 #search-input { width: 100%; max-width: 500px; padding: 0.75rem; font-size: 1rem; border: 2px solid #ced4da; border-radius: 8px; }
-.card { background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border-left: 5px solid #d90429; box-shadow: 0 2px 4px rgba(0,0,0,0.1); max-width: 500px; margin-left: auto; margin-right: auto; text-align: left; }
+.card { background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border-left: 5px solid #ced4da; box-shadow: 0 2px 4px rgba(0,0,0,0.1); max-width: 500px; margin-left: auto; margin-right: auto; text-align: left; }
 .card h2 { margin-bottom: 0.25rem; }
 /* Category label: same style on summary cards and in the detail view. */
 .category { font-size: 0.8rem; color: #495057; font-weight: bold; margin-bottom: 0.5rem; display: block; }
