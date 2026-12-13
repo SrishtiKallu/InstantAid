@@ -165,8 +165,9 @@ document.querySelectorAll('[data-learning-notice]').forEach(el => {
   el.textContent = learningNoticeText;
 });
 
-// The emergency sentence also has one source: a static template in index.html.
-const emergencySentenceText = document.getElementById('emergency-sentence').content.textContent.trim();
+// The emergency sentence also has one source: the span inside the header banner in
+// index.html (emergency-911 spec DE-1). The header itself is never re-rendered or moved.
+const emergencySentenceText = document.getElementById('emergency-sentence').textContent.trim();
 document.querySelectorAll('[data-emergency-sentence]').forEach(el => {
   el.textContent = emergencySentenceText;
 });

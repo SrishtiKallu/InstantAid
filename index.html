@@ -13,9 +13,12 @@
       <h1>InstantAid</h1>
       <a href="tel:911" class="emergency-btn">Call 911</a>
     </div>
-    <div class="warning-banner">
-      <strong>Emergency Notice:</strong> Call 911 immediately in life-threatening situations. This app does not replace professional medical advice.
-    </div>
+    <!-- Static, plain text: no role="alert" or aria-live (DE-10), never dismissible (DE-9).
+         The span is the single source of the emergency sentence; app.js copies its text
+         into the detail view. Wording changes need content-reviewer sign-off (DE-2). -->
+    <p class="warning-banner">
+      <strong>Emergency:</strong> <span id="emergency-sentence">If someone is badly hurt, or you are not sure, call 911 or your local emergency number.</span>
+    </p>
     <!-- List controls: hidden while a guide or the not-found view is open. -->
     <div id="list-controls">
       <label for="search-input" class="visually-hidden">Search guides</label>
@@ -56,11 +59,6 @@
       <button type="button" class="back-btn">Back to all guides</button>
     </section>
   </main>
-
-  <!-- Single source of the emergency sentence, the same for every guide. app.js copies its
-       text into the detail view. When docs/emergency-911-spec.md is built, this source moves to
-       a span inside the header banner (DE-1) and this template is removed. -->
-  <template id="emergency-sentence">If someone is badly hurt, or you are not sure, call 911 or your local emergency number.</template>
 
   <script src="app.js"></script>
 </body>
