@@ -114,6 +114,15 @@ As a student, I want to go back to where I was in the list, so I can study the n
 - **AC-4.5** The page `<title>` changes to include the guide title in the detail view (for example "Minor Burns - InstantAid") and changes back in the list view.
 - **AC-4.6** Only the list or the detail view is shown at a time. The hidden view is not reachable by Tab or screen reader (use `hidden`, not only visual hiding).
 
+#### Amendment for the About page (2026-12-12)
+
+`docs/about-page-spec.md` (DA-1 to DA-12, accepted 2026-12-12) adds an About view at `#about`. It extends US-4 as follows. Everything else in this spec stands, and guide behaviour is unchanged.
+
+- **AC-4.3:** the same focus rules apply to About: when it opens, focus moves to the "About InstantAid" heading (`tabindex="-1"`). When returning to the list, focus moves to the control that opened it (the "About InstantAid" footer link), as set out in the emergency spec's Amendment to DE-4.
+- **AC-4.5:** the page `<title>` is "About - InstantAid" in the About view and changes back when leaving it.
+- **AC-4.6:** only one of the list, guide detail, guide not-found and About views is shown at a time. Hidden views are not reachable by Tab or screen reader.
+- **AC-4.1, AC-4.4:** only an exact `#about` opens About. `#guide/about` is a guide id that does not exist, so it shows the guide not-found view, and any other hash shows the list, as before.
+
 ### US-5: Source shown when known (P1)
 
 As a student, I want to know where a guide's steps come from, so I can look up the original material.
@@ -152,7 +161,7 @@ These apply to all text this feature shows, and to any later changes to guide co
 - "Why this step" notes, warnings per step, or other new per-step content (DN-6).
 - Quizzes, flashcards or progress tracking for study.
 - Guide-specific emergency criteria (DN-10).
-- Accounts, favorites, history, analytics or saving state between visits. The URL hash for an open guide is the only state kept.
+- Accounts, favorites, history, analytics or saving state between visits. The URL hash for an open guide (or `#about`, per the Amendment for the About page) is the only state kept.
 - A backend, API or database. Guides stay in `app.js`.
 - Changing the emergency number, location-based numbers, or translation.
 - Changes to the header banner or "Call 911" link. Their wording, styling and print behavior are owned by `docs/emergency-911-spec.md`. This spec only requires that both stay visible (AC-3.3).
