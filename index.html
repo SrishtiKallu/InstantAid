@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>InstantAid - First Aid Guide</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -12,14 +13,51 @@
       <h1>InstantAid</h1>
       <a href="tel:911" class="emergency-btn">Call 911</a>
     </div>
-    <div class="warning-banner">
-      <strong>Emergency Notice:</strong> Call 911 immediately in life-threatening situations[cite: 1]. This app does not replace professional medical advice[cite: 1].
+    <!-- Static, plain text: no role="alert" or aria-live (DE-10), never dismissible (DE-9).
+         The span is the single source of the emergency sentence; app.js copies its text
+         into the detail view. Wording changes need content-reviewer sign-off (DE-2). -->
+    <p class="warning-banner">
+      <strong>Emergency:</strong> <span id="emergency-sentence">If someone is badly hurt, or you are not sure, call 911 or your local emergency number.</span>
+    </p>
+    <!-- List controls: hidden while a guide or the not-found view is open. -->
+    <div id="list-controls">
+      <label for="search-input" class="visually-hidden">Search guides</label>
+      <input type="text" id="search-input" placeholder="Search injuries (e.g., sprain, burn, cut)...">
+      <div id="category-filter" class="category-filter" role="group" aria-label="Filter by category">
+        <!-- Category buttons are built from CATEGORIES in app.js -->
+      </div>
     </div>
-    <input type="text" id="search-input" placeholder="Search injuries (e.g., sprain, burn, cut)...">
   </header>
 
-  <main id="guide-list">
-    <!-- Emergency guides will render here -->
+  <main>
+    <!-- List view -->
+    <div id="list-view">
+      <!-- Single source of the learning notice. app.js copies its text into the other views. -->
+      <p id="learning-notice" class="learning-notice">For student learning only. Not medical advice. Demo content.</p>
+      <div id="guide-list">
+        <!-- Guide summary cards render here -->
+      </div>
+      <div id="no-results" class="no-results" aria-live="polite"></div>
+    </div>
+
+    <!-- Guide detail view, filled from the hash #guide/<id> -->
+    <article id="guide-detail" class="detail" hidden>
+      <button type="button" class="back-btn">Back to all guides</button>
+      <span class="category" id="detail-category"></span>
+      <h2 id="detail-title" tabindex="-1"></h2>
+      <p class="learning-notice" data-learning-notice></p>
+      <p class="emergency-sentence" data-emergency-sentence></p>
+      <p id="detail-step-count" class="step-count"></p>
+      <ol id="detail-steps" class="steps" role="list"></ol>
+      <p id="detail-source" class="source" hidden></p>
+    </article>
+
+    <!-- Shown when the hash names a guide that does not exist -->
+    <section id="guide-not-found" class="detail" hidden>
+      <h2 id="not-found-title" tabindex="-1">We couldn't find that guide.</h2>
+      <p class="learning-notice" data-learning-notice></p>
+      <button type="button" class="back-btn">Back to all guides</button>
+    </section>
   </main>
 
   <script src="app.js"></script>
