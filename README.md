@@ -18,5 +18,3 @@ The "Call 911" link is real. When testing, never press Call in the phone's diale
 - `docs/emergency-911-spec.md`
 - `docs/about-page-spec.md`
 - `docs/content-review.md`: wording sign-offs
-Task 4 completed
-
